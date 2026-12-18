@@ -195,20 +195,26 @@ npm run dev</code></pre>
   </thead>
   <tbody>
     <tr>
-      <td><b>Admin</b></td>
-      <td><code>admin@stok-atk.local</code></td>
+      <td><b>Staff Warehouse 1 (<code>staff_warehouse</code>)</b></td>
+      <td><code>staff1@gmail.com</code></td>
       <td><code>password</code></td>
-      <td>Akses penuh data barang, riwayat mutasi, rekap stok, dan audit log.</td>
+      <td>CRUD data barang (<code>items</code>) serta mencatat dan melihat mutasi stok (<code>stock_movements</code>: <code>in</code>, <code>out</code>, <code>adjustment</code>).</td>
     </tr>
     <tr>
-      <td><b>Staff Warehouse (<code>staff_warehouse</code>)</b></td>
-      <td><code>warehouse@stok-atk.local</code></td>
+      <td><b>Staff Warehouse 2 (<code>staff_warehouse</code>)</b></td>
+      <td><code>staff2@gmail.com</code></td>
       <td><code>password</code></td>
-      <td>Melihat data barang, mencatat mutasi (<code>in</code>, <code>out</code>, <code>adjustment</code>), dan membuka rekap stok per periode.</td>
+      <td>CRUD data barang (<code>items</code>) serta mencatat dan melihat mutasi stok (<code>stock_movements</code>: <code>in</code>, <code>out</code>, <code>adjustment</code>).</td>
+    </tr>
+    <tr>
+      <td><b>Staff Warehouse 3 (<code>staff_warehouse</code>)</b></td>
+      <td><code>staff3@gmail.com</code></td>
+      <td><code>password</code></td>
+      <td>CRUD data barang (<code>items</code>) serta mencatat dan melihat mutasi stok (<code>stock_movements</code>: <code>in</code>, <code>out</code>, <code>adjustment</code>).</td>
     </tr>
   </tbody>
 </table>
-<p><i>*Sesuaikan kredensial dengan data aktual pada seeder proyek.</i></p>
+<p><i>*Password mengikuti default <code>UserFactory</code> (biasanya <code>password</code>); sesuaikan bila seeder/factory memakai nilai berbeda.</i></p>
 
 <hr />
 
