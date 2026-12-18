@@ -19,6 +19,16 @@
 
 <hr />
 
+<h2>🌿 Alur Branch & Merge</h2>
+<p>
+  Untuk saat ini, integrasi fitur dan penyempurnaan diarahkan ke branch <code>develop</code> terlebih dahulu (tidak langsung ke <code>main</code>) karena migrasi signed <code>quantity</code>, finalisasi <code>StockMovementSeeder</code>, serta kelengkapan feature test masih dalam proses. Setelah seluruh pengecekan lulus, barulah <code>develop</code> digabung ke <code>main</code>.
+</p>
+<pre><code>git checkout develop
+git merge --no-ff <nama-branch-fitur>
+git push origin develop</code></pre>
+
+<hr />
+
 <h2>🔑 Fitur Unggulan System</h2>
 
 <h3>1. 🔒 Append-Only Ledger & Audit Integrity</h3>
@@ -37,7 +47,7 @@
 <h3>3. 🛡️ Authentication & Role Access</h3>
 <ul>
   <li><b>Laravel Fortify:</b> Alur autentikasi sesi pengguna.</li>
-  <li><b>Spatie Permission:</b> Pembatasan akses peran (seperti <code>staff_warehouse</code> dan admin) pada controller serta <code>ItemPolicy</code>.</li>
+  <li><b>Spatie Permission:</b> Pembatasan akses peran (seperti <code>staff_warehouse</code>) pada controller serta <code>ItemPolicy</code>.</li>
 </ul>
 
 <h3>4. 🧪 Architecture & Automated Testing</h3>
@@ -164,6 +174,20 @@
     <b>Prasyarat yang harus terinstall:</b> PHP 8.3+ (<code>pdo_mysql</code>, <code>pdo_sqlite</code>, <code>mbstring</code>, <code>openssl</code>), Composer, Node.js & npm, MySQL Server atau Laravel Herd.
   </li>
   <li>
+    <b>Clone repository, fetch, dan pindah ke branch <code>develop</code>:</b>
+    <pre><code>git clone <url-repo-kamu> stok-gudang-toko-atk
+cd stok-gudang-toko-atk
+git fetch origin
+git checkout develop</code></pre>
+  </li>
+  <li>
+    <b>Install dependensi backend & frontend (urutan setup awal):</b>
+    <pre><code>composer install
+composer dump-autoload
+npm install
+npm run build</code></pre>
+  </li>
+  <li>
     <b>Cara mengisi konfigurasi (.env):</b>
     <pre><code>cp .env.example .env
 php artisan key:generate</code></pre>
@@ -175,9 +199,8 @@ php artisan key:generate</code></pre>
   </li>
   <li>
     <b>Cara menjalankan aplikasi:</b>
-    <pre><code>php artisan serve
-npm run dev</code></pre>
-    <p>Atau akses langsung lewat domain Laravel Herd; jalankan pengujian dengan <code>./vendor/bin/pest</code>.</p>
+    <pre><code>php artisan serve</code></pre>
+    <p>Atau akses langsung lewat domain Laravel Herd; untuk menjalankan test gunakan <code>./vendor/bin/pest</code>.</p>
   </li>
 </ol>
 
