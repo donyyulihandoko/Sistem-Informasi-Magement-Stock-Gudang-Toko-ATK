@@ -1,58 +1,263 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+<div align="center">
+  <h1>📦 Stok Gudang Toko ATK</h1>
+  <p><b>Audit-Ready Inventory Management System & Append-Only Stock Ledger</b></p>
+  <p>
+    <img src="https://img.shields.io/badge/PHP-%5E8.3-777BB4?style=flat-square&logo=php&logoColor=white" alt="PHP Version" />
+    <img src="https://img.shields.io/badge/Laravel-11-FF2D20?style=flat-square&logo=laravel&logoColor=white" alt="Laravel Version" />
+    <img src="https://img.shields.io/badge/Auth-Fortify-0EA5E9?style=flat-square" alt="Laravel Fortify" />
+    <img src="https://img.shields.io/badge/RBAC-Spatie%20Permission-F59E0B?style=flat-square" alt="Spatie Permission" />
+    <img src="https://img.shields.io/badge/Test-Pest%20PHP-10B981?style=flat-square" alt="Pest PHP" />
+  </p>
+</div>
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
+<hr />
+
+<h2>📌 Ringkasan Proyek</h2>
+<p>
+  <b>Stok Gudang Toko ATK</b> (<code>stok-gudang-toko-atk</code>) adalah aplikasi manajemen stok berbasis web yang dirancang <i>audit-ready</i> dengan riwayat mutasi <i>append-only</i> (<code>stock_movements</code>), kontrol konkurensi transaksi, <i>idempotency key</i>, otentikasi <b>Laravel Fortify</b>, kontrol akses multi-peran <b>Spatie Laravel Permission</b>, serta rekap mutasi barang per periode.
 </p>
 
-## About Laravel
+<hr />
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+<h2>🔑 Fitur Unggulan System</h2>
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+<h3>1. 🔒 Append-Only Ledger & Audit Integrity</h3>
+<ul>
+  <li><b>Immutable Movements:</b> Tabel <code>stock_movements</code> dikunci agar tidak bisa di-<i>update</i> atau dihapus (diblokir via <code>DomainException</code> di observer); koreksi dilakukan lewat mutasi <code>adjustment</code>.</li>
+  <li><b>Concurrency Control:</b> Menggunakan <code>DB::transaction</code> dan <code>lockForUpdate()</code> pada <code>Item</code> sebelum menghitung <code>before_stock</code> serta <code>after_stock</code>.</li>
+  <li><b>Idempotency Protection:</b> Pencegahan mutasi ganda akibat <i>double click</i> atau retry jaringan melalui <code>idempotency_key</code>.</li>
+</ul>
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+<h3>2. 📊 Rekap Barang & Rekonsiliasi Stok</h3>
+<ul>
+  <li><b>Period Recap:</b> Agregat <code>SUM</code> per <code>item_id</code> untuk mutasi <code>in</code>, <code>out</code>, dan <code>adjustment</code> dengan filter rentang tanggal <code>from</code> / <code>to</code>.</li>
+  <li><b>Snapshot vs Ledger:</b> Memisahkan saldo berjalan (<code>current_stock</code>) dari histori mutasi agar daftar barang cepat dan laporan audit tetap akurat.</li>
+</ul>
 
-## Learning Laravel
+<h3>3. 🛡️ Authentication & Role Access</h3>
+<ul>
+  <li><b>Laravel Fortify:</b> Alur autentikasi sesi pengguna.</li>
+  <li><b>Spatie Permission:</b> Pembatasan akses peran (seperti <code>staff_warehouse</code> dan admin) pada controller serta <code>ItemPolicy</code>.</li>
+</ul>
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+<h3>4. 🧪 Architecture & Automated Testing</h3>
+<ul>
+  <li><b>Service–Repository Pattern:</b> Pemisahan validasi (<code>FormRequest</code>), bisnis proses (<code>StockMovementServiceImpl</code>), dan akses data (<code>StockMovementRepositoryImpl</code>, <code>ItemRepositoryImpl</code>).</li>
+  <li><b>Pest Test Suite:</b> Pengujian unit & feature berbasis SQLite <code>:memory:</code> (<code>RefreshDatabase</code>).</li>
+</ul>
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+<hr />
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+<h2>🗄️ Database Schema & Relasi Entitas</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Nama Tabel</th>
+      <th>Kolom Utama / Attributes</th>
+      <th>Keterangan & Relasi Data</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><b>users</b></td>
+      <td><code>id</code>, <code>name</code>, <code>email</code>, <code>password</code></td>
+      <td>Data akun pengguna yang diautentikasi via Laravel Fortify.</td>
+    </tr>
+    <tr>
+      <td><b>items</b></td>
+      <td><code>id</code>, <code>code</code>, <code>name</code>, <code>current_stock</code></td>
+      <td>Master data barang ATK dan saldo stok berjalan.</td>
+    </tr>
+    <tr>
+      <td><b>stock_movements</b></td>
+      <td><code>id</code>, <code>item_id</code>, <code>user_id</code>, <code>type</code>, <code>quantity</code>, <code>before_stock</code>, <code>after_stock</code>, <code>note</code>, <code>idempotency_key</code>, <code>created_at</code></td>
+      <td>
+        Jurnal mutasi <i>append-only</i> (<code>in</code>, <code>out</code>, <code>adjustment</code>).
+        <br />• <code>item_id</code> → FK ke <code>items(id)</code>
+        <br />• <code>user_id</code> → FK ke <code>users(id)</code>
+      </td>
+    </tr>
+    <tr>
+      <td><b>Spatie System Tables</b></td>
+      <td><code>roles</code>, <code>permissions</code>, <code>model_has_roles</code>, <code>model_has_permissions</code></td>
+      <td>Manajemen peran dan hak akses (Spatie Laravel Permission).</td>
+    </tr>
+  </tbody>
+</table>
 
-## Agentic Development
+<hr />
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+<h2>🛠️ Tech Stack & Dependencies</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Kategori</th>
+      <th>Teknologi / Package</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><b>Backend Framework</b></td>
+      <td>PHP ^8.3 (Laravel Herd), Laravel 11</td>
+    </tr>
+    <tr>
+      <td><b>Authentication & RBAC</b></td>
+      <td>Laravel Fortify, Spatie Laravel Permission</td>
+    </tr>
+    <tr>
+      <td><b>Frontend UI</b></td>
+      <td>Blade Templates, Tailwind CSS</td>
+    </tr>
+    <tr>
+      <td><b>Database</b></td>
+      <td>MySQL (dev/prod), SQLite <code>:memory:</code> (testing)</td>
+    </tr>
+    <tr>
+      <td><b>Testing & QA</b></td>
+      <td>Pest PHP</td>
+    </tr>
+  </tbody>
+</table>
 
-```bash
-composer require laravel/boost --dev
+<hr />
 
-php artisan boost:install
-```
+<h2>🌐 Routes & Endpoints Utama</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Method</th>
+      <th>Endpoint</th>
+      <th>Handler / Controller</th>
+      <th>Fungsi</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><code>GET</code></td>
+      <td><code>/stock-movements</code></td>
+      <td><code>StockMovementController@index</code></td>
+      <td>Daftar riwayat mutasi stok <i>append-only</i>.</td>
+    </tr>
+    <tr>
+      <td><code>GET</code> / <code>POST</code></td>
+      <td><code>/stock-movements/create</code>, <code>/stock-movements</code></td>
+      <td><code>StockMovementController@create</code>, <code>@store</code></td>
+      <td>Form dan penyimpanan mutasi baru (tervalidasi <code>FormRequest</code>).</td>
+    </tr>
+    <tr>
+      <td><code>GET</code></td>
+      <td><code>/stock-movements/recap</code></td>
+      <td><code>StockMovementController@recap</code></td>
+      <td>Rekap mutasi barang per periode (<code>from</code> / <code>to</code>).</td>
+    </tr>
+  </tbody>
+</table>
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+<hr />
 
-## Contributing
+<h2>⚙️ 1. Cara Menjalankan</h2>
+<ol>
+  <li>
+    <b>Tech stack dan versi:</b> PHP 8.3+ (PHP 8.4/8.5 di Laravel Herd), Laravel 11, Laravel Fortify, Spatie Laravel Permission, Blade, Tailwind CSS, MySQL, SQLite <code>:memory:</code>, Pest PHP.
+  </li>
+  <li>
+    <b>Prasyarat yang harus terinstall:</b> PHP 8.3+ (<code>pdo_mysql</code>, <code>pdo_sqlite</code>, <code>mbstring</code>, <code>openssl</code>), Composer, Node.js & npm, MySQL Server atau Laravel Herd.
+  </li>
+  <li>
+    <b>Cara mengisi konfigurasi (.env):</b>
+    <pre><code>cp .env.example .env
+php artisan key:generate</code></pre>
+    <p>Sesuaikan <code>DB_CONNECTION=mysql</code>, <code>DB_DATABASE=stok_gudang_toko_atk</code>, <code>DB_USERNAME</code>, dan <code>DB_PASSWORD</code>.</p>
+  </li>
+  <li>
+    <b>Cara menyiapkan database:</b>
+    <pre><code>php artisan migrate --seed</code></pre>
+  </li>
+  <li>
+    <b>Cara menjalankan aplikasi:</b>
+    <pre><code>php artisan serve
+npm run dev</code></pre>
+    <p>Atau akses langsung lewat domain Laravel Herd; jalankan pengujian dengan <code>./vendor/bin/pest</code>.</p>
+  </li>
+</ol>
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+<hr />
 
-## Code of Conduct
+<h2>👤 2. Akun Uji Coba</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Role</th>
+      <th>Email</th>
+      <th>Password</th>
+      <th>Yang bisa dilakukan</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td><b>Admin</b></td>
+      <td><code>admin@stok-atk.local</code></td>
+      <td><code>password</code></td>
+      <td>Akses penuh data barang, riwayat mutasi, rekap stok, dan audit log.</td>
+    </tr>
+    <tr>
+      <td><b>Staff Warehouse (<code>staff_warehouse</code>)</b></td>
+      <td><code>warehouse@stok-atk.local</code></td>
+      <td><code>password</code></td>
+      <td>Melihat data barang, mencatat mutasi (<code>in</code>, <code>out</code>, <code>adjustment</code>), dan membuka rekap stok per periode.</td>
+    </tr>
+  </tbody>
+</table>
+<p><i>*Sesuaikan kredensial dengan data aktual pada seeder proyek.</i></p>
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+<hr />
 
-## Security Vulnerabilities
+<h2>🧭 3. Keputusan dan Asumsi</h2>
+<p>
+  <b>Kenapa memilih kasus ini:</b> Operasional gudang ATK rentan selisih stok akibat pencatatan ganda, koreksi manual tanpa jejak, dan <i>race condition</i> saat pencatatan bersamaan. Pendekatan <i>append-only ledger</i> dengan Service–Repository pattern, Laravel Fortify, dan Spatie Laravel Permission menjaga integritas audit sekaligus mempermudah kontrol akses.
+</p>
+<table>
+  <thead>
+    <tr>
+      <th>Hal yang kurang jelas</th>
+      <th>Keputusan saya</th>
+      <th>Alasannya</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>Edit/hapus mutasi lama saat salah input</td>
+      <td>Blokir update/delete via <code>DomainException</code> di observer; koreksi lewat <code>adjustment</code></td>
+      <td>Menjaga histori audit tetap <i>immutable</i>.</td>
+    </tr>
+    <tr>
+      <td>Cegah mutasi ganda akibat <i>double click</i> / retry</td>
+      <td>Validasi <code>idempotency_key</code> sebelum dan di dalam <code>DB::transaction</code></td>
+      <td>Menjamin operasi <code>recordMovement</code> bersifat <i>idempotent</i>.</td>
+    </tr>
+    <tr>
+      <td>Konsistensi stok saat transaksi paralel</td>
+      <td><code>DB::transaction</code> + <code>lockForUpdate()</code> pada <code>Item</code> sebelum hitung stok</td>
+      <td>Mencegah <i>lost update</i> dan stok minus.</td>
+    </tr>
+    <tr>
+      <td>Rekap stok per periode</td>
+      <td>Pisahkan <code>current_stock</code> di <code>items</code> dengan agregat <code>SUM</code> berfilter <code>from</code>/<code>to</code></td>
+      <td>Cepat untuk daftar barang dan akurat untuk rekonsiliasi.</td>
+    </tr>
+  </tbody>
+</table>
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+<hr />
 
-## License
+<h2>🚧 4. Yang Belum Selesai</h2>
+<ul>
+  <li><b>Migrasi signed <code>quantity</code> & seeder:</b> Penyesuaian tipe kolom <code>quantity</code> menjadi signed integer di MySQL untuk koreksi negatif (<code>adjustment</code>) serta finalisasi <i>backdated <code>created_at</code></i> pada <code>StockMovementSeeder</code>.</li>
+  <li><b>Kelengkapan Pest feature test:</b> Pengujian seluruh route <code>StockMovementController</code> (<code>index</code>, <code>create</code>, <code>store</code>, <code>recap</code>), <code>StockMovementRecapRequest</code>, dan skenario lintas peran pada <code>ItemPolicy</code>.</li>
+  <li><b>Ekspor laporan:</b> Fitur ekspor rekap stok per periode (CSV/PDF) belum tersedia.</li>
+</ul>
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+<hr />
+
+<h2>📝 Lisensi</h2>
+<p>Proyek ini bersifat terbuka dan dikembangkan di bawah lisensi <a href="LICENSE">MIT License</a>.</p>
