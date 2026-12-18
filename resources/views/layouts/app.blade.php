@@ -28,12 +28,9 @@
                         <div class="text-[11px] font-medium text-slate-500">Sistem Stok Teraudit</div>
                     </div>
                 </a>
-
-                @hasSection('navigation')
                     <nav class="hidden md:flex items-center gap-1.5">
-                        @yield('navigation')
-                    </nav>
-                @endif
+                        @include('partials.staff-nav')
+                    </nav>               
             </div>
 
             <div class="flex items-center gap-3 sm:gap-4">
@@ -60,13 +57,12 @@
             </div>
         </div>
 
-        @hasSection('navigation')
             <div class="border-t border-slate-100 px-4 py-2 md:hidden overflow-x-auto">
                 <nav class="flex items-center gap-2">
-                    @yield('navigation')
+                   @include('partials.staff-nav')
                 </nav>
             </div>
-        @endif
+        
     </header>
 
     {{-- Optional Page Header --}}

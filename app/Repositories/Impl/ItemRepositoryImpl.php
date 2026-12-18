@@ -4,7 +4,9 @@ namespace App\Repositories\Impl;
 
 use App\Models\Item;
 use App\Repositories\ItemRepository;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
+
 use Override;
 
 class ItemRepositoryImpl implements ItemRepository
@@ -36,4 +38,12 @@ class ItemRepositoryImpl implements ItemRepository
         $item->update($data);
         return $item->fresh();
     }
+
+    #[Override]
+    public function getItemOrderedByName(): Collection
+    {
+        return Item::query()->orderBy('name')->get();
+    }
+
+   
 }

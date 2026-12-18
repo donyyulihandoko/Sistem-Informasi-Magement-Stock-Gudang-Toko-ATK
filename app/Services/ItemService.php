@@ -3,6 +3,7 @@
 namespace App\Services;
 
 use App\Models\Item;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 interface ItemService
@@ -14,4 +15,6 @@ interface ItemService
     public function showItem(Item $item): Item;
 
     public function updateItem(Item $item, array $data): Item;
+
+    public function getItemOrderedByName(): Collection;
 }

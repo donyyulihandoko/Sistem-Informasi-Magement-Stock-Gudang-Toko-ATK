@@ -3,6 +3,7 @@
 namespace App\Repositories;
 
 use App\Models\Item;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 interface ItemRepository
@@ -14,4 +15,9 @@ interface ItemRepository
     public function getItem(Item $item): Item;
 
     public function update(Item $item, array $data): Item;
+
+    public function getItemOrderedByName(): Collection;
+
+   
+
 }
