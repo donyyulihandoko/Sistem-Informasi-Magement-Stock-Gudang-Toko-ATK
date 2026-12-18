@@ -2,6 +2,7 @@
 
 use App\Services\ItemService;
 use App\Models\Item;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Pagination\LengthAwarePaginator;
 
 test('test service container not null', function(){
@@ -109,4 +110,31 @@ test('update item modifies item and returns fresh model', function () {
         'min_stock' => 15,
         'current_stock' => 20,
     ]);
+});
+
+test('getItemOrderedByName returns items ordered alphabetically by name', function () {
+    $itemC = Item::factory()->create(['name' => 'Sarung Tangan']);
+    $itemA = Item::factory()->create(['name' => 'Baut Baja']);
+    $itemB = Item::factory()->create(['name' => 'Helm Safety']);
+
+    /** @var ItemService $service */
+    $service = app(ItemService::class);
+    $items = $service->getItemOrderedByName();
+
+    $this->assertInstanceOf(Collection::class, $items);
+    $this->assertCount(3, $items);
+    $this->assertSame(
+        [$itemA->id, $itemB->id, $itemC->id],
+        $items->pluck('id')->all(),
+    );
+});
+
+test('getItemOrderedByName returns empty collection when no items exist', function () {
+    /** @var ItemService $service */
+    $service = app(ItemService::class);
+    $items = $service->getItemOrderedByName();
+
+    $this->assertInstanceOf(Collection::class, $items);
+    $this->assertTrue($items->isEmpty());
+    $this->assertCount(0, $items);
 });

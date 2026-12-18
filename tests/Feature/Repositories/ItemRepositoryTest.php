@@ -3,6 +3,7 @@
 use App\Models\Item;
 use App\Repositories\Impl\ItemRepositoryImpl;
 use App\Repositories\ItemRepository;
+use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Pagination\LengthAwarePaginator;
 
@@ -114,4 +115,31 @@ test('update modifies item and returns fresh model', function () {
         'min_stock' => 15,
         'current_stock' => 20,
     ]);
+});
+
+test('getItemOrderedByName returns items ordered alphabetically by name', function () {
+    $itemC = Item::factory()->create(['name' => 'Sarung Tangan']);
+    $itemA = Item::factory()->create(['name' => 'Baut Baja']);
+    $itemB = Item::factory()->create(['name' => 'Helm Safety']);
+
+    /** @var ItemRepository $repository */
+    $repository = app(ItemRepository::class);
+    $items = $repository->getItemOrderedByName();
+
+    $this->assertInstanceOf(Collection::class, $items);
+    $this->assertCount(3, $items);
+    $this->assertSame(
+        [$itemA->id, $itemB->id, $itemC->id],
+        $items->pluck('id')->all(),
+    );
+});
+
+test('getItemOrderedByName returns empty collection when no items exist', function () {
+    /** @var ItemRepository $repository */
+    $repository = app(ItemRepository::class);
+    $items = $repository->getItemOrderedByName();
+
+    $this->assertInstanceOf(Collection::class, $items);
+    $this->assertTrue($items->isEmpty());
+    $this->assertCount(0, $items);
 });
